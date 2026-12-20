@@ -10,7 +10,7 @@ function constraint_converter_losses(pm::_PM.AbstractPowerModel, n::Int, i::Int,
     pconv_dcg = _PM.var(pm, n, :pconv_dcg, i)[cond]
     iconv = _PM.var(pm, n, :iconv_ac, i)[cond]
 
-    JuMP.@NLconstraint(pm.model, pconv_ac + pconv_dc + pconv_dcg == a + b * iconv + c * iconv^2)
+    JuMP.@constraint(pm.model, pconv_ac + pconv_dc + pconv_dcg == a + b * iconv + c * iconv^2)
 end
 
 function constraint_converter_dc_current(pm::_PM.AbstractPowerModel, n::Int, i::Int, busdc::Int, vdcm, bus_cond_convs_dc_cond)
@@ -23,12 +23,12 @@ function constraint_converter_dc_current(pm::_PM.AbstractPowerModel, n::Int, i::
     for (bus_cond, convs) in bus_cond_convs_dc_cond
         for (conv, conv_cond) in convs
             if conv == i
-                JuMP.@NLconstraint(pm.model, pconv_dc[conv_cond] == iconv_dc[conv_cond] * vdcm[bus_cond])
+                JuMP.@constraint(pm.model, pconv_dc[conv_cond] == iconv_dc[conv_cond] * vdcm[bus_cond])
             end
         end
     end
     for c in first(axes(iconv_dcg))
-        JuMP.@NLconstraint(pm.model, pconv_dcg[c] == iconv_dcg[c] * vdcm[3]) # neutral is always connected at bus conductor "3"
+        JuMP.@constraint(pm.model, pconv_dcg[c] == iconv_dcg[c] * vdcm[3]) # neutral is always connected at bus conductor "3"
         JuMP.@constraint(pm.model, iconv_dc[c] + iconv_dcg[c] == 0)
     end
     JuMP.@constraint(pm.model, sum(iconv_dc) == 0)
@@ -45,7 +45,7 @@ function constraint_converter_dc_ground_shunt_ohm(pm::_PM.AbstractPowerModel, n:
             if r == 0 #solid grounding
                 JuMP.@constraint(pm.model, vdcm[3] == 0)
             else
-                JuMP.@NLconstraint(pm.model, pconv_dcg_shunt[c] == (1 / r) * vdcm[3]^2)
+                JuMP.@constraint(pm.model, pconv_dcg_shunt[c] == (1 / r) * vdcm[3]^2)
                 JuMP.@constraint(pm.model, iconv_dcg_shunt[c] == (1 / r) * vdcm[3])
             end
         end
@@ -63,6 +63,6 @@ function constraint_conv_firing_angle(pm::_PM.AbstractPowerModel, n::Int, i::Int
     q = _PM.var(pm, n, :qconv_ac, i)[cond]
     phi = _PM.var(pm, n, :phiconv, i)[cond]
 
-    JuMP.@NLconstraint(pm.model, p == cos(phi) * S)
-    JuMP.@NLconstraint(pm.model, q == sin(phi) * S)
+    JuMP.@constraint(pm.model, p == cos(phi) * S)
+    JuMP.@constraint(pm.model, q == sin(phi) * S)
 end

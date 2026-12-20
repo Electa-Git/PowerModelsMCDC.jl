@@ -11,11 +11,11 @@ PowerModels = "c36e90e8-916a-50a6-bd94-075b64ef4655"
 
 [compat]
 HiGHS = "1"
-InfrastructureModels = "0.7"
+InfrastructureModels = "0.7.9"
 Ipopt = "1"
 JuMP = "1"
-PowerModels = "0.19.8"
-julia = "1.6"
+PowerModels = "0.21.6"
+julia = "1.10"
 
 [extras]
 HiGHS = "87dc4568-4c63-4d18-b0c0-bb2238e4078b"

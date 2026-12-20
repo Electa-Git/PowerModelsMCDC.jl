@@ -10,7 +10,7 @@ function constraint_converter_current(pm::_PM.AbstractACPModel, n::Int, i::Int, 
     qconv_ac = _PM.var(pm, n, :qconv_ac, i)[cond]
     iconv = _PM.var(pm, n, :iconv_ac, i)[cond]
 
-    JuMP.@NLconstraint(pm.model, pconv_ac^2 + qconv_ac^2 == vmc^2 * iconv^2)
+    JuMP.@constraint(pm.model, pconv_ac^2 + qconv_ac^2 == vmc^2 * iconv^2)
 end
 
 """
@@ -49,10 +49,10 @@ function constraint_conv_transformer(pm::_PM.AbstractACPModel, n::Int, i::Int, r
 end
 "constraints for a voltage magnitude transformer + series impedance"
 function ac_power_flow_constraints(pm::_PM.AbstractACPModel, g, b, gsh_fr, vm_fr, vm_to, va_fr, va_to, p_fr, p_to, q_fr, q_to, tm)
-    JuMP.@NLconstraint(pm.model, p_fr == g / (tm^2) * vm_fr^2 + -g / (tm) * vm_fr * vm_to * cos(va_fr - va_to) + -b / (tm) * vm_fr * vm_to * sin(va_fr - va_to))
-    JuMP.@NLconstraint(pm.model, q_fr == -b / (tm^2) * vm_fr^2 + b / (tm) * vm_fr * vm_to * cos(va_fr - va_to) + -g / (tm) * vm_fr * vm_to * sin(va_fr - va_to))
-    JuMP.@NLconstraint(pm.model, p_to == g * vm_to^2 + -g / (tm) * vm_to * vm_fr * cos(va_to - va_fr) + -b / (tm) * vm_to * vm_fr * sin(va_to - va_fr))
-    JuMP.@NLconstraint(pm.model, q_to == -b * vm_to^2 + b / (tm) * vm_to * vm_fr * cos(va_to - va_fr) + -g / (tm) * vm_to * vm_fr * sin(va_to - va_fr))
+    JuMP.@constraint(pm.model, p_fr == g / (tm^2) * vm_fr^2 + -g / (tm) * vm_fr * vm_to * cos(va_fr - va_to) + -b / (tm) * vm_fr * vm_to * sin(va_fr - va_to))
+    JuMP.@constraint(pm.model, q_fr == -b / (tm^2) * vm_fr^2 + b / (tm) * vm_fr * vm_to * cos(va_fr - va_to) + -g / (tm) * vm_fr * vm_to * sin(va_fr - va_to))
+    JuMP.@constraint(pm.model, p_to == g * vm_to^2 + -g / (tm) * vm_to * vm_fr * cos(va_to - va_fr) + -b / (tm) * vm_to * vm_fr * sin(va_to - va_fr))
+    JuMP.@constraint(pm.model, q_to == -b * vm_to^2 + b / (tm) * vm_to * vm_fr * cos(va_to - va_fr) + -g / (tm) * vm_to * vm_fr * sin(va_to - va_fr))
 end
 """
 Converter reactor constraints
@@ -79,10 +79,10 @@ function constraint_conv_reactor(pm::_PM.AbstractACPModel, n::Int, i::Int, rc, x
         yc = 1 / (zc)
         gc = real(yc)
         bc = imag(yc)
-        JuMP.@NLconstraint(pm.model, -pconv_ac == gc * vmc^2 + -gc * vmc * vmf * cos(vac - vaf) + -bc * vmc * vmf * sin(vac - vaf))
-        JuMP.@NLconstraint(pm.model, -qconv_ac == -bc * vmc^2 + bc * vmc * vmf * cos(vac - vaf) + -gc * vmc * vmf * sin(vac - vaf))
-        JuMP.@NLconstraint(pm.model, ppr_fr == gc * vmf^2 + -gc * vmf * vmc * cos(vaf - vac) + -bc * vmf * vmc * sin(vaf - vac))
-        JuMP.@NLconstraint(pm.model, qpr_fr == -bc * vmf^2 + bc * vmf * vmc * cos(vaf - vac) + -gc * vmf * vmc * sin(vaf - vac))
+        JuMP.@constraint(pm.model, -pconv_ac == gc * vmc^2 + -gc * vmc * vmf * cos(vac - vaf) + -bc * vmc * vmf * sin(vac - vaf))
+        JuMP.@constraint(pm.model, -qconv_ac == -bc * vmc^2 + bc * vmc * vmf * cos(vac - vaf) + -gc * vmc * vmf * sin(vac - vaf))
+        JuMP.@constraint(pm.model, ppr_fr == gc * vmf^2 + -gc * vmf * vmc * cos(vaf - vac) + -bc * vmf * vmc * sin(vaf - vac))
+        JuMP.@constraint(pm.model, qpr_fr == -bc * vmf^2 + bc * vmf * vmc * cos(vaf - vac) + -gc * vmf * vmc * sin(vaf - vac))
     else
         ppr_to = -pconv_ac
         qpr_to = -qconv_ac
@@ -109,5 +109,5 @@ function constraint_conv_filter(pm::_PM.AbstractACPModel, n::Int, i::Int, bv, fi
     vmf = _PM.var(pm, n, :vmf, i)[cond]
 
     JuMP.@constraint(pm.model, ppr_fr + ptf_to == 0)
-    JuMP.@NLconstraint(pm.model, qpr_fr + qtf_to + (-bv) * filter * vmf^2 == 0)
+    JuMP.@constraint(pm.model, qpr_fr + qtf_to + (-bv) * filter * vmf^2 == 0)
 end

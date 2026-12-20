@@ -11,7 +11,7 @@ function constraint_converter_current(pm::_PM.AbstractACRModel, n::Int, i::Int, 
     qconv_ac = _PM.var(pm, n, :qconv_ac, i)[cond]
     iconv = _PM.var(pm, n, :iconv_ac, i)[cond]
 
-    JuMP.@NLconstraint(pm.model, pconv_ac^2 + qconv_ac^2 == (vrc^2+vic^2) * iconv^2)
+    JuMP.@constraint(pm.model, pconv_ac^2 + qconv_ac^2 == (vrc^2+vic^2) * iconv^2)
 end
 """
 Converter transformer constraints
@@ -57,10 +57,10 @@ q_tf_to == -b*(vr_to^2+vi_to^2)        +  b/(tm)*(vr_fr*vr_to + vi_fr*vi_to) + -
 ```
 """
 function ac_power_flow_constraints(pm::_PM.AbstractACRModel, g, b, gsh_fr, vr, vrf, vi, vif, p_fr, p_to, q_fr, q_to, tm)
-    JuMP.@NLconstraint(pm.model, p_fr ==  g / tm^2 * (vr^2 + vi^2) + -g / tm * (vr * vrf + vi * vif) + -b / tm *   (vi * vrf - vr * vif)  )
-    JuMP.@NLconstraint(pm.model, q_fr == -b / tm^2 * (vr^2 + vi^2) +  b / tm * (vr * vrf + vi * vif) + -g / tm *   (vi * vrf - vr * vif)  )
-    JuMP.@NLconstraint(pm.model, p_to ==  g * (vrf^2 + vif^2)      + -g / tm * (vr * vrf + vi * vif) + -b / tm * (-(vi * vrf - vr * vif)) )
-    JuMP.@NLconstraint(pm.model, q_to == -b * (vrf^2 + vif^2)      +  b / tm * (vr * vrf + vi * vif) + -g / tm * (-(vi * vrf - vr * vif)) )
+    JuMP.@constraint(pm.model, p_fr ==  g / tm^2 * (vr^2 + vi^2) + -g / tm * (vr * vrf + vi * vif) + -b / tm *   (vi * vrf - vr * vif)  )
+    JuMP.@constraint(pm.model, q_fr == -b / tm^2 * (vr^2 + vi^2) +  b / tm * (vr * vrf + vi * vif) + -g / tm *   (vi * vrf - vr * vif)  )
+    JuMP.@constraint(pm.model, p_to ==  g * (vrf^2 + vif^2)      + -g / tm * (vr * vrf + vi * vif) + -b / tm * (-(vi * vrf - vr * vif)) )
+    JuMP.@constraint(pm.model, q_to == -b * (vrf^2 + vif^2)      +  b / tm * (vr * vrf + vi * vif) + -g / tm * (-(vi * vrf - vr * vif)) )
 end
 """
 Converter reactor constraints
