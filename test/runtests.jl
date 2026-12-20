@@ -2,13 +2,10 @@ import PowerModels as _PM
 import PowerModelsMCDC as _PMMCDC
 import Ipopt
 import HiGHS
-import Memento
 using Test
 
 
 # Suppress warnings during testing.
-Memento.setlevel!(Memento.getlogger(_PM), "error")
-Memento.setlevel!(Memento.getlogger(_PMMCDC), "error")
 
 const _PMMCDC_dir = dirname(dirname(pathof(_PMMCDC))) # Root directory of PowerModelsMCDC package
 
